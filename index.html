@@ -89,14 +89,14 @@ canvas#fx{z-index:2;pointer-events:none}
 @keyframes pulse{from{transform:rotate(-12deg) scale(1)}to{transform:rotate(-12deg) scale(1.08)}}
 
 /* ---------- the character sitting on the card ---------- */
-.sitter{position:absolute;z-index:4;right:14px;bottom:calc(100% - 22px);width:170px;height:250px;pointer-events:none}
+.sitter{position:absolute;z-index:4;right:14px;bottom:calc(100% - 22px - 40px);width:170px;height:290px;pointer-events:none}
 .sitter.wait{visibility:hidden}
 .sitter canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #view3d{pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent;outline-offset:-4px}
 #view3d.hot{cursor:pointer}
 #view3d:focus-visible{outline:3px solid var(--focus)}
 #pfx{pointer-events:none}
-.sitter img{position:absolute;left:50%;bottom:22px;height:120px;transform:translateX(-50%);pointer-events:auto;cursor:pointer}
+.sitter img{position:absolute;left:50%;bottom:62px;height:120px;transform:translateX(-50%);pointer-events:auto;cursor:pointer}
 .sitter img{transform-origin:50% 100%}
 /* ---------- text ---------- */
 .chat{margin:0;padding:10px 12px;background:var(--chat-bg);border:3px solid var(--chat-edge);color:var(--chat-text);font-size:16px;line-height:1.35}
@@ -558,7 +558,7 @@ function drawChar(ts) {
 /* ================= the character sitting on the card (three.js from cdnjs): poke it ================= */
 const viewer = { ready: false, visible: true, render: null, dropAt: -1 };
 const sitter = $('#sitter'), pfx = $('#pfx'), pctx = pfx.getContext('2d');
-const SW = 170, SH = 250, SC = 4.2, SIT = SH - 28;          // sitter box (px), px per model unit, y of the seat line
+const SW = 170, SC = 4.2, SIT = 222, BELOW = 68, SH = SIT + BELOW;          // sitter box (px), px per model unit, y of the seat line
 const pdpr = Math.min(2, window.devicePixelRatio || 1);
 pfx.width = SW * pdpr; pfx.height = SH * pdpr;
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -597,7 +597,7 @@ const BOT = HM.bot.map((v) => v / 2), TOUCH = Math.max(...BOT) - 12;    // the h
 const pet = { until: 0, start: 0, begin: 0, nextHeart: 0 };
 const HAND_DX = 12;                                                      // nudge the hand to the right
 const HAND_DROP = 36;                                                    // the hand sits this far lower, so about half of it overlaps the character
-const natHeadTop = () => (viewer.ready ? SIT - 24 * 0.94 * SC : SH - 22 - 120);   // y of the top of its head, in sitter pixels
+const natHeadTop = () => (viewer.ready ? SIT - 24 * 0.94 * SC : SH - 62 - 120);   // y of the top of its head, in sitter pixels
 const petFrame = (t) => Math.floor(Math.max(0, t - pet.start) / HM.step) % HM.n;
 function petSquish(t, now) {                                             // how many px the hand is pushing its head down right now
   if (REDUCE || now >= pet.until - 260) return 0;
