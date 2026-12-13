@@ -51,7 +51,7 @@ html{color-scheme:light}
 ::-moz-selection{background:var(--sel-bg);color:var(--sel-text);text-shadow:none}
 .mc-btn,.splash,.cap,canvas{-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html{overflow-x:hidden;overflow-y:scroll;scrollbar-gutter:stable;overscroll-behavior-x:none;touch-action:pan-y pinch-zoom}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
 body{
   margin:0;background:var(--sky-top);color:var(--text);
   font-family:var(--body);font-size:18px;line-height:1.45;
@@ -63,7 +63,8 @@ canvas#scene,canvas#fx{position:fixed;inset:0;width:100%;height:100%;display:blo
 canvas#scene{z-index:0}
 canvas#fx{z-index:2;pointer-events:none}
 
-#site{position:relative;z-index:1;width:100%;max-width:440px;margin:0 auto;min-height:100svh;box-sizing:border-box;justify-content:center;padding-block:calc(clamp(158px,22vh,260px) + 56px) max(150px,calc(clamp(158px,22vh,260px) - 56px));display:flex;flex-direction:column;gap:22px;overflow-x:clip}
+#site{position:fixed;z-index:1;top:0;bottom:0;left:0;right:0;width:min(440px,calc(100% - 32px));margin:0 auto;display:flex;flex-direction:column;justify-content:center;align-items:stretch}
+.stack{position:relative;display:flex;flex-direction:column;gap:22px;transform-origin:50% 50%}
 #site.intro{clip-path:inset(0 100% 0 0);pointer-events:none}
 
 /* ---------- GUI panel ---------- */
@@ -125,7 +126,7 @@ h1{
 .links{display:grid;gap:8px;margin-top:4px}
 
 /* ---------- footer line ---------- */
-footer{text-align:center;font-size:17px;color:var(--title);text-shadow:2px 2px 0 var(--title-shadow)}
+footer{position:absolute;left:0;right:0;top:100%;margin-top:12px;text-align:center;font-size:17px;color:var(--title);text-shadow:2px 2px 0 var(--title-shadow)}
 footer p{margin:0}
 footer .g{filter:drop-shadow(2px 2px 0 var(--title-shadow))}
 
@@ -160,6 +161,7 @@ footer .g{filter:drop-shadow(2px 2px 0 var(--title-shadow))}
 </svg>
 
 <main id="site">
+ <div class="stack" id="stack">
   <div class="cardwrap">
     <canvas id="cap" class="cap" aria-hidden="true"></canvas>
     <div class="splash" id="splash" role="button" tabindex="0" aria-label="Change the splash text">Oh hello!</div>
@@ -196,6 +198,7 @@ footer .g{filter:drop-shadow(2px 2px 0 var(--title-shadow))}
       </div>
   </section>
   <footer><p><svg class="g" aria-hidden="true"><use href="#g-star"/></svg> I dunno what to put here :d <svg class="g" aria-hidden="true"><use href="#g-star"/></svg></p></footer>
+ </div>
 </main>
 
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -705,7 +708,7 @@ function initViewer(skinImg) {
     // where the head wants to look
     let ly = REDUCE ? 0 : 0.25 * Math.sin(t * 0.7), lx = 0;
     if (ptr.on && !REDUCE) {
-      const r = sitter.getBoundingClientRect(), hx = r.left + SW / 2, hy = r.top + SIT - 16 * SC * 0.94;
+      const r = sitter.getBoundingClientRect(), kk = r.width / SW, hx = r.left + r.width / 2, hy = r.top + (SIT - 16 * SC * 0.94) * kk;
       ly = clamp((ptr.x - hx) / 260, -1, 1) * 0.75; lx = clamp((ptr.y - hy) / 260, -1, 1) * 0.45;
     }
     look[0] += (lx - look[0]) * Math.min(1, dt * 8); look[1] += (ly - look[1]) * Math.min(1, dt * 8);
@@ -767,6 +770,19 @@ const snowBtn = $('#snowToggle');
 function markSnow() { snowBtn.textContent = 'Snow: ' + (snowOn ? 'On' : 'Off'); snowBtn.setAttribute('aria-pressed', String(snowOn)); }
 snowBtn.addEventListener('click', () => { snowOn = !snowOn; store.set('vx-snow', snowOn ? 'on' : 'off'); markSnow(); });
 $('#replay').addEventListener('click', () => { closeMenu(false); finish(); window.scrollTo(0, 0); requestAnimationFrame(startIntro); });
+
+
+/* the page never scrolls: scale the stack down if the cards + character would not fit the screen */
+const stack = $('#stack');
+function fitStack() {
+  stack.style.transform = '';
+  const H0 = stack.offsetHeight, HEAD = 134;               // HEAD: room the character needs above the name card
+  const k = Math.max(0.5, Math.min(1, (innerHeight / 2 - 8) / (H0 / 2 + HEAD)));
+  stack.style.transform = k < 1 ? `scale(${k})` : '';
+}
+fitStack(); addEventListener('resize', fitStack); addEventListener('orientationchange', fitStack);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitStack);
+if (window.ResizeObserver) new ResizeObserver(fitStack).observe(stack);
 
 /* scroll lock during the intro: the scrollbar stays visible (no layout shift when it ends), the page just can't move */
 window.addEventListener('wheel', (e) => { if (st.mode === 'intro') e.preventDefault(); }, { passive: false });
